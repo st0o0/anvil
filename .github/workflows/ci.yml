@@ -1,12 +1,8 @@
 name: CI
 
-# Note: Preview deployments for PRs require Cloudflare Pages or Netlify.
-# GitHub Pages supports only a single deployment. For now, the CI build
-# verification is sufficient. Consider adding preview deploys later.
-
 on:
   pull_request:
-    branches: [astro]
+    branches: [main]
 
 jobs:
   check:
@@ -18,10 +14,9 @@ jobs:
           node-version: 24
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run check
       - run: pnpm run build
       - name: Check internal links
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --no-progress --offline --include-fragments 'dist/**/*.html'
+          args: --no-progress --offline --include-fragments 'docs/.vitepress/dist/**/*.html'
           fail: true

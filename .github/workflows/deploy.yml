@@ -2,7 +2,7 @@ name: Deploy docs
 
 on:
   push:
-    branches: [astro]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
       - run: pnpm run build
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: docs/.vitepress/dist
 
   deploy:
     needs: build
