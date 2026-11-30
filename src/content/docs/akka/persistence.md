@@ -107,6 +107,28 @@ public enum PersistedSearchSource
 }
 ```
 
+### Concrete collections only
+
+Persistence DTOs use `List<T>` or `T[]` for collections, never interfaces or immutable types.
+
+| Allowed | Forbidden |
+|---------|-----------|
+| `List<T>`, `T[]` | `IReadOnlyList<T>`, `IReadOnlyCollection<T>` |
+| `Dictionary<TKey, TValue>` | `ImmutableList<T>`, `ImmutableArray<T>` |
+| Primitives, nullable primitives, other `Persisted*` records | `ReadOnlyCollection<T>` |
+
+Newtonsoft.Json requires a public constructor to deserialize a collection. Interface and immutable types may resolve at runtime to internal wrappers (e.g. `<>z__ReadOnlyList<T>` from `ImmutableArray.AsReadOnlyList()`) that have no public constructor, causing `Unable to find a constructor` errors on actor recovery.
+
+The DTO is a serialization contract shaped for the serializer. Immutability belongs in the domain state, not in the wire format.
+
+```csharp
+// Good: concrete collection
+public sealed record PersistedPlaylist(string Id, List<string> TrackIds);
+
+// Bad: interface that may deserialize as an internal wrapper
+public sealed record PersistedPlaylist(string Id, IReadOnlyList<string> TrackIds);
+```
+
 ## Mapping
 
 Conversion between domain messages and persistence DTOs lives in the **domain project** as `*MappingExtensions.cs`. The shared core references both sides but contains no mapping logic.
