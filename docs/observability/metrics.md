@@ -1,3 +1,6 @@
+---
+title: "Metrics Conventions"
+---
 # Metrics Conventions
 
 Metrics use `System.Diagnostics.Metrics` with one meter per domain, exported through OpenTelemetry to Prometheus.
@@ -29,8 +32,10 @@ internal static class Telemetry
 }
 ```
 
-!!! note "No abstraction"
-    No base class, no shared `IMetrics` wrapper, no generic helper for meters. Each domain's `Telemetry` class is plain static code.
+:::note[No abstraction]
+No base class, no shared `IMetrics` wrapper, no generic helper for meters. Each domain's `Telemetry` class is plain static code.
+::: 
+
 
 ## Registration
 
@@ -60,8 +65,10 @@ A meter that is not registered emits nothing, so add the `.AddMeter(...)` line i
 - Short, lowercase names: `reason`, `source`, `type`, `status`, `phase`.
 - Cardinality must stay bounded.
 
-!!! danger "Never use unbounded values as tags"
-    Entity IDs, file names, URLs, and query strings create one time series per value and will overwhelm the metrics backend. Map them to a small fixed set (`reason=timeout`) instead.
+::: danger Never use unbounded values as tags
+Entity IDs, file names, URLs, and query strings create one time series per value and will overwhelm the metrics backend. Map them to a small fixed set (`reason=timeout`) instead.
+::: 
+
 
 ```csharp
 Telemetry.Failed.Add(1, new KeyValuePair<string, object?>("reason", "timeout"));

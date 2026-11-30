@@ -1,3 +1,6 @@
+---
+title: "Minimal API Endpoint Conventions"
+---
 # Minimal API Endpoint Conventions
 
 Endpoints are thin transport adapters. They translate HTTP into a message, ask a domain actor, and translate the response back into an `IResult`.
@@ -36,8 +39,10 @@ public static class DownloadsApiEndpoints
 
 ## Handlers are inline lambdas
 
-!!! danger "No method group references"
-    Handlers must be inline lambdas. `private static` handler methods and method group references (`MapGet("/", HandleList)`) are prohibited.
+::: danger No method group references
+Handlers must be inline lambdas. `private static` handler methods and method group references (`MapGet("/", HandleList)`) are prohibited.
+::: 
+
 
 If a lambda grows too large, the logic does not belong in the endpoint. Move it into the domain layer (actor, service) and keep the lambda a one-liner per step.
 
@@ -49,8 +54,10 @@ Every handler follows the same three steps:
 2. **Ask** with a message. Use `request.ToMessage()` / `request.ToCommand()` when mapping is needed.
 3. **Switch** on the response and return an `IResult`.
 
-!!! warning
-    No business logic and no multi-actor orchestration in the lambda body. If a request needs two actors, a domain-side coordinator owns that flow.
+::: warning
+No business logic and no multi-actor orchestration in the lambda body. If a request needs two actors, a domain-side coordinator owns that flow.
+::: 
+
 
 The only non-inline code an endpoint may call is the mapping extensions, `IActorRegistry.GetAsync`, and `actor.Ask`.
 

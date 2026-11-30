@@ -1,3 +1,6 @@
+---
+title: "Actor State Pattern"
+---
 # Actor State Pattern
 
 The "Pathfinder pattern": all mutable domain state lives in a dedicated state class. The actor only routes messages and calls `Apply`.
@@ -57,47 +60,55 @@ public static CartState FromPersistence(PersistedCartState p)
 }
 ```
 
-See [Persistence](persistence.md) for how these hook into `Persist` and `SaveSnapshot`.
+See [Persistence](persistence) for how these hook into `Persist` and `SaveSnapshot`.
 
 ## Anti-patterns
 
-!!! warning "Leaked state on the actor"
-    ```csharp
-    public sealed class CartActor : ReceiveActor
-    {
-        private readonly Dictionary<Guid, int> _items = new(); // domain state on actor
-        private bool _checkedOut;                              // flag on actor
-        private int _retries;                                  // counter on actor
-    }
-    ```
-    The actor now owns domain logic that cannot be unit-tested without an `ActorSystem`.
+::: warning Leaked state on the actor
+```csharp
+public sealed class CartActor : ReceiveActor
+{
+    private readonly Dictionary<Guid, int> _items = new(); // domain state on actor
+    private bool _checkedOut;                              // flag on actor
+    private int _retries;                                  // counter on actor
+}
+```
+The actor now owns domain logic that cannot be unit-tested without an `ActorSystem`.
+::: 
 
-!!! warning "Misnamed or nested state"
-    ```csharp
-    public sealed class CartActor
-    {
-        private sealed record State(ImmutableList<Item> Items);   // nested record
-    }
 
-    public sealed class CartState
-    {
-        public void ApplyItemAdded(ItemAdded e) { }   // not named Apply
-        public void ApplyCheckedOut() { }
-        public static readonly CartState Empty = new(); // shared mutable instance
-    }
-    ```
-    A shared static `Empty` is a mutable instance reused across actors: one actor's mutation corrupts the next.
+::: warning Misnamed or nested state
+```csharp
+public sealed class CartActor
+{
+    private sealed record State(ImmutableList<Item> Items);   // nested record
+}
 
-!!! warning "Sending state to callers"
-    ```csharp
-    Receive<QueryCart>(_ => Sender.Tell(_state)); // caller now holds a mutable reference
-    ```
-    Reply with `_state.GetSnapshot()` instead.
+public sealed class CartState
+{
+    public void ApplyItemAdded(ItemAdded e) { }   // not named Apply
+    public void ApplyCheckedOut() { }
+    public static readonly CartState Empty = new(); // shared mutable instance
+}
+```
+A shared static `Empty` is a mutable instance reused across actors: one actor's mutation corrupts the next.
+::: 
 
-!!! tip "Why a class and not a record?"
-    The state mutates in place and is touched only from the actor's mailbox. Records with
-    `with` expressions allocate on every event and encourage leaking immutable-looking
-    copies that are never actually shared.
+
+::: warning Sending state to callers
+```csharp
+Receive<QueryCart>(_ => Sender.Tell(_state)); // caller now holds a mutable reference
+```
+Reply with `_state.GetSnapshot()` instead.
+::: 
+
+
+::: tip Why a class and not a record?
+The state mutates in place and is touched only from the actor's mailbox. Records with
+`with` expressions allocate on every event and encourage leaking immutable-looking
+copies that are never actually shared.
+::: 
+
 
 ## Testing benefit
 

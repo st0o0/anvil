@@ -1,3 +1,6 @@
+---
+title: "Type Design"
+---
 # Type Design
 
 Choose the type kind by what the type is for. The defaults below keep types small, safe to share, and cheap to reason about.
@@ -32,8 +35,10 @@ public readonly record struct Money(decimal Amount, string Currency);
 public readonly record struct CustomerId(Guid Value);
 ```
 
-!!! tip
-    Wrap primitive identifiers in a value object so `CustomerId` and `InvoiceId` cannot be swapped by accident.
+::: tip
+Wrap primitive identifiers in a value object so `CustomerId` and `InvoiceId` cannot be swapped by accident.
+::: 
+
 
 Use `readonly struct` (not `record struct`) when you need custom equality or no generated members. Keep structs small, ideally 16 bytes or less.
 
@@ -72,8 +77,10 @@ public sealed class Invoice
 }
 ```
 
-!!! warning
-    A base class is a public contract with every future subclass. Prefer interfaces for polymorphism and records for data.
+::: warning
+A base class is a public contract with every future subclass. Prefer interfaces for polymorphism and records for data.
+::: 
+
 
 ## Mutable state classes
 
@@ -92,8 +99,10 @@ public sealed class OrderState
 }
 ```
 
-!!! warning
-    Mutable collections must never leave the owning component. Expose a snapshot as an immutable record instead.
+::: warning
+Mutable collections must never leave the owning component. Expose a snapshot as an immutable record instead.
+::: 
+
 
 ## No god classes
 

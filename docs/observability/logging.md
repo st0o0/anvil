@@ -1,3 +1,6 @@
+---
+title: "Logging Conventions"
+---
 # Logging Conventions
 
 Which logger you use depends on where the code runs. Structured templates are mandatory everywhere.
@@ -9,8 +12,10 @@ Which logger you use depends on where the code runs. Structured templates are ma
 | Akka actors | `ILoggingAdapter` via `Context.GetLogger()` |
 | Services, endpoints, hosted services | `ILogger<T>` from Microsoft.Extensions.Logging |
 
-!!! danger "No ILogger in actors"
-    Never inject or use `ILogger` inside an actor. Use the Akka `ILoggingAdapter` so log events carry actor path and flow through the actor system's logging pipeline.
+::: danger No ILogger in actors
+Never inject or use `ILogger` inside an actor. Use the Akka `ILoggingAdapter` so log events carry actor path and flow through the actor system's logging pipeline.
+::: 
+
 
 ```csharp
 public sealed class DownloadWorker : ReceiveActor
@@ -44,11 +49,15 @@ Interpolation destroys structure (no queryable properties) and allocates even wh
 
 ## Thread-safety restrictions
 
-!!! warning "Never log inside PipeTo callbacks"
-    `PipeTo` success/failure delegates run outside the actor's message-processing context. Return a message instead and log in the handler that receives it.
+::: warning Never log inside PipeTo callbacks
+`PipeTo` success/failure delegates run outside the actor's message-processing context. Return a message instead and log in the handler that receives it.
+::: 
 
-!!! warning "Never use `Context.GetLogger()` inside Akka.Streams lambdas"
-    Stream stages run on a different thread, and `Context` is not valid there. Capture the `ILoggingAdapter` into a local variable before building the stream, or log from the actor when the stream completes.
+
+::: warning Never use `Context.GetLogger()` inside Akka.Streams lambdas
+Stream stages run on a different thread, and `Context` is not valid there. Capture the `ILoggingAdapter` into a local variable before building the stream, or log from the actor when the stream completes.
+::: 
+
 
 ```csharp
 var log = _log; // captured on the actor thread

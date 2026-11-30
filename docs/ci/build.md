@@ -1,6 +1,11 @@
+---
+title: "Build Pipeline"
+---
 # Build Pipeline
 
 The build has one job: prove the solution compiles cleanly, is formatted, and passes its tests. All commands run from the repository root.
+
+The template repositories ([dotnet.application](https://github.com/st0o0/dotnet.application), [dotnet.library](https://github.com/st0o0/dotnet.library)) ship with CI workflows that run these steps automatically. See [GitHub Actions](github-actions) for the workflow setup.
 
 ## Steps
 
@@ -28,8 +33,10 @@ Set `TreatWarningsAsErrors` once in `Directory.Build.props`:
 </Project>
 ```
 
-!!! danger "Never add NoWarn"
-    The build must stay at 0 warnings. Fix the cause. Do not add `<NoWarn>`, `#pragma warning disable`, or `.editorconfig` severity downgrades to make a warning go away.
+::: danger Never add NoWarn
+The build must stay at 0 warnings. Fix the cause. Do not add `<NoWarn>`, `#pragma warning disable`, or `.editorconfig` severity downgrades to make a warning go away.
+::: 
+
 
 Warnings as errors also gives you compile-time guarantees for patterns like exhaustive `switch` expressions (a missing arm is CS8509).
 
@@ -41,8 +48,10 @@ xUnit v3 test projects are executables on Microsoft.Testing.Platform. Run them w
 dotnet run --project src/YourApp.Download.Tests/YourApp.Download.Tests.csproj
 ```
 
-!!! note
-    `dotnet test` is the VSTest entry point and is not the supported path for xUnit v3 on Microsoft.Testing.Platform. Pass extra options after `--`, for example `-- --report-trx`.
+:::note
+`dotnet test` is the VSTest entry point and is not the supported path for xUnit v3 on Microsoft.Testing.Platform. Pass extra options after `--`, for example `-- --report-trx`.
+::: 
+
 
 In test code, pass `TestContext.Current.CancellationToken` to every call that accepts a `CancellationToken` (analyzer xUnit1051). The code fix can apply this:
 
@@ -59,7 +68,7 @@ dotnet format analyzers src/YourApp.slnx --diagnostics xUnit1051 --severity info
 
 Coverage only shows which lines ran. Mutation testing shows whether the tests would notice a change in behavior. Do not set a minimum coverage threshold that fails the build, because it rewards assertion-free tests.
 
-See [GitHub Actions](github-actions.md) for how mutation testing is scheduled.
+See [GitHub Actions](github-actions) for how mutation testing is scheduled.
 
 ## Checklist
 

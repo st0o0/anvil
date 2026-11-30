@@ -1,4 +1,7 @@
-# Cluster & Sharding
+---
+title: "Cluster & Sharding"
+---
+# Cluster  Sharding
 
 Three hosting shapes, each with a fixed naming convention.
 
@@ -21,7 +24,7 @@ public sealed class DownloadManager : ReceivePersistentActor
 
 ## Shard Regions
 
-Use for entities that must be distributed across nodes. Name them `*Worker`. Routing is based on the entity ID that messages expose through `IWithEntityId` (see [Messaging](messaging.md)).
+Use for entities that must be distributed across nodes. Name them `*Worker`. Routing is based on the entity ID that messages expose through `IWithEntityId` (see [Messaging](messaging)).
 
 ```csharp
 builder.WithShardRegion<DownloadWorker>(
@@ -46,11 +49,13 @@ Because the protocol matches cluster sharding, an entity can migrate between the
 
 ## Passivation
 
-!!! warning "Choose the mechanism by region type"
-    - **Cluster sharding:** configure `ShardOptions { PassivateIdleEntityAfter = ... }` in the setup container.
-      Never use `Context.SetReceiveTimeout` plus a manual `Passivate` inside a sharded entity.
-    - **Local entity regions:** the entity signals completion with a `Passivate` message to its parent.
-      `EntityRegionOptions.PassivationTimeout` is only a safety net for stuck entities.
+::: warning Choose the mechanism by region type
+- **Cluster sharding:** configure `ShardOptions { PassivateIdleEntityAfter = ... }` in the setup container.
+  Never use `Context.SetReceiveTimeout` plus a manual `Passivate` inside a sharded entity.
+- **Local entity regions:** the entity signals completion with a `Passivate` message to its parent.
+  `EntityRegionOptions.PassivationTimeout` is only a safety net for stuck entities.
+::: 
+
 
 ```csharp
 // Local region entity, done with its work
@@ -67,17 +72,21 @@ Receive<WorkFinished>(_ =>
 - Two regions with different purposes get separate interfaces even if the ID value is the same.
 - Domain-internal exception: one `IWith*Id` may span several regions of the same domain when it correlates a single multi-actor flow.
 
-!!! warning "Cross-domain sharing is never allowed"
-    Domains talk through messages. A routing interface shared between domains couples them
-    at the type level and defeats domain isolation.
+::: warning Cross-domain sharing is never allowed
+Domains talk through messages. A routing interface shared between domains couples them
+at the type level and defeats domain isolation.
+::: 
+
 
 ## Choosing a shape
 
-!!! tip "Decision guide"
-    - Exactly one instance, coordinates others: **Manager (singleton)**
-    - Many independent entities, must survive node loss: **Worker in a shard region**
-    - Many short-lived entities tied to a single node's request: **Worker in a local entity region**
-    - Fixed-size parallel compute without identity: **`*Actor` in a pool** (not an entity region)
+::: tip Decision guide
+- Exactly one instance, coordinates others: **Manager (singleton)**
+- Many independent entities, must survive node loss: **Worker in a shard region**
+- Many short-lived entities tied to a single node's request: **Worker in a local entity region**
+- Fixed-size parallel compute without identity: **`*Actor` in a pool** (not an entity region)
+::: 
+
 
 ## Singleton caveats
 

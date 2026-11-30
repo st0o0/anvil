@@ -1,0 +1,226 @@
+/* Anvil Forge Theme for VitePress */
+
+/* ── Brand Colors ── */
+:root {
+  --vp-c-brand-1: #e8a838;
+  --vp-c-brand-2: #d4940c;
+  --vp-c-brand-3: #c47d10;
+  --vp-c-brand-soft: rgba(232, 168, 56, 0.14);
+
+  --vp-font-family-base: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --vp-font-family-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
+}
+
+/* ── Dark Mode ── */
+.dark {
+  --vp-c-bg: #0e0e10;
+  --vp-c-bg-soft: #161618;
+  --vp-c-bg-mute: #1a1b1f;
+  --vp-c-bg-alt: #111113;
+
+  --vp-c-divider: rgba(232, 168, 56, 0.08);
+  --vp-c-gutter: rgba(232, 168, 56, 0.06);
+
+  --vp-c-text-1: #eceef2;
+  --vp-c-text-2: #a8abb3;
+  --vp-c-text-3: #6b6e76;
+
+  --vp-code-block-bg: #141416;
+
+  --vp-c-brand-1: #e8a838;
+  --vp-c-brand-2: #f0c060;
+  --vp-c-brand-3: #f5d78e;
+  --vp-c-brand-soft: rgba(232, 168, 56, 0.12);
+}
+
+/* ── Typography ── */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Hero Section ── */
+.VPHero .name {
+  background: linear-gradient(135deg, #f5d78e 0%, #e8a838 40%, #d4940c 100%) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.04em;
+}
+
+.dark .VPHero .name {
+  background: linear-gradient(135deg, #f5d78e 0%, #e8a838 40%, #d4940c 100%) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.VPHero .text {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.VPHero .tagline {
+  color: var(--vp-c-text-2);
+  line-height: 1.6;
+}
+
+/* Hero image glow */
+.VPHero .image-bg {
+  background: radial-gradient(circle, rgba(232, 168, 56, 0.2) 0%, transparent 70%) !important;
+}
+
+.dark .VPHero .VPImage {
+  filter: drop-shadow(0 0 32px rgba(232, 168, 56, 0.3));
+}
+
+/* Hero ambient glow */
+.VPHome::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40rem;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% -5%, rgba(232, 168, 56, 0.08) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dark .VPHome::before {
+  background:
+    radial-gradient(ellipse 70% 50% at 50% -5%, rgba(232, 168, 56, 0.1) 0%, transparent 60%);
+}
+
+.VPHome {
+  position: relative;
+}
+
+/* ── Feature Cards ── */
+.VPFeatures .VPFeature {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.2s;
+}
+
+.VPFeatures .VPFeature:hover {
+  border-color: var(--vp-c-brand-1);
+  transform: translateY(-2px);
+}
+
+.dark .VPFeatures .VPFeature:hover {
+  box-shadow: 0 0 24px rgba(232, 168, 56, 0.08);
+}
+
+.VPFeature .title {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.VPFeature .details {
+  color: var(--vp-c-text-2);
+  line-height: 1.6;
+}
+
+/* ── Buttons ── */
+.VPButton.brand {
+  background: linear-gradient(135deg, #e8a838, #d4940c) !important;
+  border: none !important;
+  color: #0e0e10 !important;
+  font-weight: 600;
+  box-shadow: 0 2px 12px rgba(232, 168, 56, 0.2);
+  transition: filter 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+
+.VPButton.brand:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(232, 168, 56, 0.3);
+}
+
+/* ── Sidebar ── */
+.VPSidebar .group .title {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--vp-c-text-3);
+}
+
+.VPSidebarItem.is-active > .item > .link > .text {
+  color: var(--vp-c-brand-1) !important;
+  font-weight: 600;
+}
+
+/* ── Code Blocks ── */
+.dark .vp-code-group .tabs label {
+  border-bottom-color: transparent;
+}
+
+.dark .vp-code-group .tabs label.active {
+  border-bottom-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+div[class*='language-'] {
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider);
+}
+
+/* ── Content ── */
+.vp-doc h2 {
+  border-bottom: 1px solid var(--vp-c-divider);
+  padding-bottom: 0.4em;
+}
+
+.vp-doc a {
+  text-decoration-color: rgba(232, 168, 56, 0.3);
+  text-underline-offset: 0.15em;
+  transition: text-decoration-color 0.2s, color 0.2s;
+}
+
+.vp-doc a:hover {
+  text-decoration-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+/* ── Selection ── */
+::selection {
+  background: rgba(232, 168, 56, 0.25);
+  color: inherit;
+}
+
+/* ── Scrollbar (dark) ── */
+.dark ::-webkit-scrollbar {
+  width: 8px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: var(--vp-c-bg);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: var(--vp-c-bg-mute);
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: var(--vp-c-text-3);
+}
+
+/* ── Nav ── */
+.VPNav .content-body {
+  backdrop-filter: blur(12px);
+}
+
+/* ── Footer ── */
+.VPFooter {
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+/* ── Smooth Scroll ── */
+html {
+  scroll-behavior: smooth;
+}

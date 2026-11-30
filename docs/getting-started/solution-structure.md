@@ -1,10 +1,15 @@
+---
+title: "Solution Structure"
+---
 # Solution Structure
 
 A multi-project solution with strict domain isolation. Structure is enforced by architecture tests, not by convention alone.
 
+The [dotnet.application](https://github.com/st0o0/dotnet.application) template ships with this layout. For libraries, the [dotnet.library](https://github.com/st0o0/dotnet.library) template uses a simpler structure without domain projects or persistence.
+
 ## Layout
 
-```
+```text
 src/
   YourApp.slnx
   YourApp/                   # Host
@@ -37,12 +42,14 @@ src/
 
 ## Reference direction
 
-```
+```text
 Host -> API -> Domains -> Core -> Messages / Persistence
 ```
 
-!!! danger "Never upward, never cross-domain"
-    A project may only reference projects to its right. Domain projects never reference each other. They communicate only through messages defined in `Messages`.
+::: danger Never upward, never cross-domain
+A project may only reference projects to its right. Domain projects never reference each other. They communicate only through messages defined in `Messages`.
+::: 
+
 
 - **Core bundles framework references.** It declares the framework NuGet packages so domain projects reference only Core.
 - **API projects are thin adapters.** They translate external protocols into domain commands and queries. No business logic.

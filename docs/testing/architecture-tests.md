@@ -1,3 +1,6 @@
+---
+title: "Architecture Tests with ArchUnitNET"
+---
 # Architecture Tests with ArchUnitNET
 
 Architecture tests turn structural conventions into failing builds. They live in
@@ -82,17 +85,21 @@ ArchUnitNET inspects compiled types, so enforce this with a small file-based
 test or an analyzer rule (for example IDE0065 / a Roslyn analyzer) rather than
 the architecture model.
 
-!!! note "Allowed exceptions"
-    Small wrapper records next to their state class and a command with its
-    response records are deliberate groupings; whitelist them explicitly.
+:::note[Allowed exceptions]
+Small wrapper records next to their state class and a command with its
+response records are deliberate groupings; whitelist them explicitly.
+::: 
+
 
 ## Do not over-constrain
 
-!!! warning
-    Keep the rules at the same level of detail as the reference project. Every
-    rule should encode a decision the team actually made and would defend.
-    Rules that block legitimate refactors, or that restate what the compiler
-    already enforces, create friction and get disabled.
+::: warning
+Keep the rules at the same level of detail as the reference project. Every
+rule should encode a decision the team actually made and would defend.
+Rules that block legitimate refactors, or that restate what the compiler
+already enforces, create friction and get disabled.
+::: 
+
 
 - Prefer a few rules on stable boundaries over many on incidental structure.
 - Failure messages should name the rule (`.As("...")` / `Because("...")`).

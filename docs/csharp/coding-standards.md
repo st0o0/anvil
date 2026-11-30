@@ -1,3 +1,6 @@
+---
+title: "C# Coding Standards"
+---
 # C# Coding Standards
 
 Formatting and style rules enforced by tooling. If a rule is not machine-checked, it is still expected in review.
@@ -65,8 +68,10 @@ IReadOnlyList<InvoiceLine> lines = items; // type is not apparent, state it
 
 No XML docs. Names carry the meaning; if a member needs a comment to be understood, rename it.
 
-!!! tip
-    Use a comment only to explain *why* something non-obvious is done, never *what* it does.
+::: tip
+Use a comment only to explain *why* something non-obvious is done, never *what* it does.
+::: 
+
 
 ## Tooling
 
@@ -76,8 +81,10 @@ No XML docs. Names carry the meaning; if a member needs a comment to be understo
 dotnet format MySolution.slnx --verify-no-changes
 ```
 
-!!! warning "Never modify `.editorconfig` to silence warnings"
-    The `.editorconfig` defines the rules of the codebase. When it reports a naming or style violation, fix the code to match. Loosening the rule, lowering severity, or adding suppressions is not an acceptable fix.
+::: warning Never modify `.editorconfig` to silence warnings
+The `.editorconfig` defines the rules of the codebase. When it reports a naming or style violation, fix the code to match. Loosening the rule, lowering severity, or adding suppressions is not an acceptable fix.
+::: 
+
 
 ### Warnings as errors
 
@@ -94,5 +101,7 @@ dotnet format MySolution.slnx --verify-no-changes
 
 The build must stay at 0 warnings.
 
-!!! warning "Do not add `NoWarn`"
-    Fix the cause of the warning. `NoWarn` and `#pragma warning disable` hide real problems and accumulate as debt.
+::: warning Do not add `NoWarn`
+Fix the cause of the warning. `NoWarn` and `#pragma warning disable` hide real problems and accumulate as debt.
+::: 
+

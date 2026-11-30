@@ -1,3 +1,6 @@
+---
+title: "Assertion Conventions"
+---
 # Assertion Conventions
 
 Patterns for xUnit assertions. The goal is failures that point at the cause and
@@ -38,8 +41,10 @@ Assert.NotNull(entry);
 Assert.Equal("x", entry.Name);
 ```
 
-!!! note "Exception"
-    XLinq `element.Attribute("x")!.Value` is accepted.
+:::note[Exception]
+XLinq `element.Attribute("x")!.Value` is accepted.
+::: 
+
 
 ### No vacuous assertions
 
@@ -54,9 +59,10 @@ Assert.Equal(expectedId, msg.DownloadId);   // content, not another NotNull
 
 ## Values
 
-!!! warning "\"Not null\" and \"not empty\" are almost never enough"
-    When behavior produces a concrete value (a string, a count, a computed
-    field), assert that exact value.
+::: warning "Not null" and "not empty" are almost never enough
+When behavior produces a concrete value (a string, a count, a computed
+field), assert that exact value.
+::: 
 
 ```csharp
 Assert.Equal("S01E02 - Pilot", name);        // good

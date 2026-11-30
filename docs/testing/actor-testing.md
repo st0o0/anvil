@@ -1,3 +1,6 @@
+---
+title: "Actor Testing"
+---
 # Actor Testing
 
 Conventions for testing Akka.NET actors. Examples assume xUnit.
@@ -69,10 +72,12 @@ _scheduler.ExpectNoMsg(TimeSpan.FromMilliseconds(200));
 
 ## Timeouts
 
-!!! warning "Never use `Thread.Sleep` or `Task.Delay` to wait for an actor"
-    Use `ExpectMsg`, `AwaitAssert`, or `ExpectNoMsg` with an explicit duration.
-    Timeouts belong on asynchronous operations only; they bound the wait, they
-    are not a way to "let things settle".
+::: warning Never use `Thread.Sleep` or `Task.Delay` to wait for an actor
+Use `ExpectMsg`, `AwaitAssert`, or `ExpectNoMsg` with an explicit duration.
+Timeouts belong on asynchronous operations only; they bound the wait, they
+are not a way to "let things settle".
+::: 
+
 
 ```csharp
 AwaitAssert(() => Assert.Equal(3, store.Count), duration: TimeSpan.FromSeconds(5));
@@ -91,6 +96,8 @@ files.Exists(Arg.Any<string>()).Returns(true);
 files.Received(1).Exists(Arg.Is<string>(p => p.EndsWith("state.json")));
 ```
 
-!!! tip "Persistence"
-    Use the in-memory journal and snapshot store for persistent actors, and
-    recover by stopping and re-creating the actor with the same persistence id.
+::: tip Persistence
+Use the in-memory journal and snapshot store for persistent actors, and
+recover by stopping and re-creating the actor with the same persistence id.
+::: 
+

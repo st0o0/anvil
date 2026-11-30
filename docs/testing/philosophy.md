@@ -1,3 +1,6 @@
+---
+title: "Testing Philosophy"
+---
 # Testing Philosophy
 
 Tests exist to pin down behavior and catch regressions. They do not exist to
@@ -6,9 +9,10 @@ this idea.
 
 ## Test behavior, not coverage
 
-!!! warning "A test that only checks \"it didn't throw\" is worse than no test"
-    It executes code, raises the coverage figure, and proves nothing. It gives
-    false confidence and makes later refactors look safe when they are not.
+::: warning A test that only checks "it didn't throw" is worse than no test
+It executes code, raises the coverage figure, and proves nothing. It gives
+false confidence and makes later refactors look safe when they are not.
+::: 
 
 ```csharp
 // Bad: executes the code, asserts nothing about the outcome
@@ -44,13 +48,13 @@ When a test fails, the failure message alone should tell you what broke.
 
 - One logical behavior per test, named after that behavior.
 - Assert the exact expected value so the diff is meaningful.
-- Prefer `Assert.Equal(expected, actual)` over `Assert.True(...)` (see [Assertions](assertions.md)).
+- Prefer `Assert.Equal(expected, actual)` over `Assert.True(...)` (see [Assertions](assertions)).
 - A test that can fail for several unrelated reasons is two tests.
 
 ## Mutation testing reveals weak tests
 
 If a mutation tool can change `>` to `>=` and your suite stays green, the test
-does not check what you think it checks. Use [mutation testing](mutation-testing.md)
+does not check what you think it checks. Use [mutation testing](mutation-testing)
 on pure logic to find boundary conditions that no test pins down.
 
 ## One test class per production class
@@ -65,11 +69,13 @@ on pure logic to find boundary conditions that no test pins down.
 Never wait for async or eventually-consistent state with a fixed delay. It is
 slow when the system is fast and flaky when it is slow.
 
-!!! tip "Use bounded waits with descriptive failures"
-    Use `AwaitAssert`, `TestProbe.ExpectMsg`, or an equivalent polling helper
-    with an explicit timeout. When it times out, the failure message must say
-    what was being waited for. Actor tests get this for free, see
-    [Actor Testing](actor-testing.md).
+::: tip Use bounded waits with descriptive failures
+Use `AwaitAssert`, `TestProbe.ExpectMsg`, or an equivalent polling helper
+with an explicit timeout. When it times out, the failure message must say
+what was being waited for. Actor tests get this for free, see
+[Actor Testing](actor-testing).
+::: 
+
 
 ## Quality bar
 

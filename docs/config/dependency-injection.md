@@ -1,3 +1,6 @@
+---
+title: "DI Conventions"
+---
 # DI Conventions
 
 Dependency injection is organized per domain and composed in `Program.cs`. The container is never queried by application code.
@@ -40,15 +43,19 @@ app.Setups()
     .Add<ApplicationSetupContainer>();
 ```
 
-!!! warning "Order matters"
-    Logging and telemetry are applied first. The application-level container is applied last, after every domain has registered its services and endpoints.
+::: warning Order matters
+Logging and telemetry are applied first. The application-level container is applied last, after every domain has registered its services and endpoints.
+::: 
+
 
 Domain setup containers live in their own domain project. The host only references the container type, never the individual registrations.
 
 ## No service locator
 
-!!! danger
-    Never inject `IServiceProvider` to resolve dependencies on demand. Declare dependencies in the constructor.
+::: danger
+Never inject `IServiceProvider` to resolve dependencies on demand. Declare dependencies in the constructor.
+::: 
+
 
 Legitimate exceptions are infrastructure factories that must create scoped instances (for example a hosted service creating a scope per unit of work, or an actor DI resolver). Keep them in one place and do not spread them into domain code.
 
@@ -56,7 +63,7 @@ Legitimate exceptions are infrastructure factories that must create scoped insta
 
 - Never write `new MyOptions(...)` and register it as a singleton.
 - Inject `IOptions<T>` (or `IOptionsMonitor<T>` / `IOptionsSnapshot<T>` when reload semantics are needed) everywhere.
-- See [Options Pattern](options-pattern.md) for binding, validation, and `PostConfigure`.
+- See [Options Pattern](options-pattern) for binding, validation, and `PostConfigure`.
 
 ## Validators live next to options
 

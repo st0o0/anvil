@@ -1,7 +1,12 @@
+---
+title: "Options Pattern"
+---
 # Options Pattern
 
-!!! danger "Frequently corrected"
-    Do not build custom singleton resolution when `IOptions<T>` plus `PostConfigure` already exists. Reaching for a bespoke resolver, plan object, or info service is the most common mistake in this area.
+::: danger Frequently corrected
+Do not build custom singleton resolution when `IOptions<T>` plus `PostConfigure` already exists. Reaching for a bespoke resolver, plan object, or info service is the most common mistake in this area.
+::: 
+
 
 ## The standard shape
 
@@ -36,8 +41,10 @@ services.AddOptions<PipelineOptions>()
 
 `PostConfigure` runs after all `Configure` / `Bind` calls, so it sees the final bound values and can safely derive from them.
 
-!!! note
-    `PostConfigure<TDep>` accepts injected dependencies, so there is no need for a hand-written factory or a lazily built singleton.
+:::note
+`PostConfigure<TDep>` accepts injected dependencies, so there is no need for a hand-written factory or a lazily built singleton.
+::: 
+
 
 ## Validation: IValidateOptions
 

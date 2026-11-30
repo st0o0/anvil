@@ -1,3 +1,6 @@
+---
+title: "Supervision Strategies"
+---
 # Supervision Strategies
 
 Supervision decides what happens when a child actor throws. Defaults are good; deviate deliberately.
@@ -26,10 +29,12 @@ var props = resolver.Props<DownloadManager>()
         randomFactor: 0.2);
 ```
 
-!!! tip "Why backoff"
-    Journal outages are usually transient. Immediate restarts create a restart storm that
-    keeps the database overloaded. Exponential backoff with jitter lets it recover and
-    prevents many actors from retrying in lockstep.
+::: tip Why backoff
+Journal outages are usually transient. Immediate restarts create a restart storm that
+keeps the database overloaded. Exponential backoff with jitter lets it recover and
+prevents many actors from retrying in lockstep.
+::: 
+
 
 ## Custom SupervisorStrategy
 
@@ -64,19 +69,23 @@ decider: Decider.From(ex => ex switch
 });
 ```
 
-!!! example "Escalation chain"
-    `Worker` fails with an unknown error, `Manager` escalates, the root guardian
-    restarts or stops the subtree. The further up it travels, the larger the blast radius,
-    so escalate only genuinely unexpected failures.
+::: tip Escalation chain
+`Worker` fails with an unknown error, `Manager` escalates, the root guardian
+restarts or stops the subtree. The further up it travels, the larger the blast radius,
+so escalate only genuinely unexpected failures.
+::: 
+
 
 ## Never suppress errors
 
-!!! warning "Find the root cause"
-    - Do not catch and swallow exceptions inside `Receive` handlers to "keep the actor alive".
-    - Do not use `Directive.Resume` to ignore failures; it keeps corrupted state running.
-    - Do not wrap everything in a restart-forever policy to hide a bug.
+::: warning Find the root cause
+- Do not catch and swallow exceptions inside `Receive` handlers to "keep the actor alive".
+- Do not use `Directive.Resume` to ignore failures; it keeps corrupted state running.
+- Do not wrap everything in a restart-forever policy to hide a bug.
 
-    A crash is information. Let it surface, log it with context, fix the cause.
+A crash is information. Let it surface, log it with context, fix the cause.
+::: 
+
 
 Prefer typed failure messages for expected failures, and exceptions for unexpected ones:
 

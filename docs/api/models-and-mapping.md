@@ -1,10 +1,13 @@
-# API Models & Mapping
+---
+title: "API Models & Mapping"
+---
+# API Models  Mapping
 
 API models are a separate type world from domain messages. Mapping extensions are the explicit bridge between the two.
 
 ## Folder layout
 
-```
+```text
 Models/
   Downloads/
     AddDownloadRequest.cs
@@ -23,8 +26,10 @@ Extensions/
 - Shared types (`ErrorResponse`, `OperationResult`, shared enums) live in `Models/Shared/`.
 - Enums live with the feature that owns them, not in a central `Enums.cs`.
 
-!!! note "One role per file"
-    A file contains either request records or response records, not both. The exception is a matched request/response pair for a single endpoint.
+:::note[One role per file]
+A file contains either request records or response records, not both. The exception is a matched request/response pair for a single endpoint.
+::: 
+
 
 ## Enums over strings
 
@@ -47,8 +52,10 @@ public sealed record DownloadResponse(Guid Id, DownloadStatus Status, DateTimeOf
 - `DateTimeOffset` and `TimeOnly` stay typed. Do not format them as strings.
 - Only exception: values passed through 1:1 to an external API.
 
-!!! tip "Unknown = 0"
-    Start every new enum with `Unknown = 0`. Unrecognized input binds to `Unknown` instead of failing with an automatic 400, and handlers reject it explicitly before mapping.
+::: tip Unknown = 0
+Start every new enum with `Unknown = 0`. Unrecognized input binds to `Unknown` instead of failing with an automatic 400, and handlers reject it explicitly before mapping.
+::: 
+
 
 ## Mapping extensions
 

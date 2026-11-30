@@ -1,3 +1,6 @@
+---
+title: "Mutation Testing with Stryker.NET"
+---
 # Mutation Testing with Stryker.NET
 
 Mutation testing changes production code in small ways (`>` to `>=`, `+` to `-`,
@@ -47,10 +50,12 @@ One `stryker-config.json` per test project.
 Some mutants cannot be killed because the behavior is identical (for example
 `i < n` versus `i != n` in a loop that cannot overshoot).
 
-!!! warning "Do not weaken production code to kill a mutant"
-    Document equivalent mutants explicitly (a list next to the config, or a
-    `// Stryker disable once <mutator> : <reason>` comment) instead of
-    restructuring correct code.
+::: warning Do not weaken production code to kill a mutant
+Document equivalent mutants explicitly (a list next to the config, or a
+`// Stryker disable once <mutator> : <reason>` comment) instead of
+restructuring correct code.
+::: 
+
 
 ```csharp
 // Stryker disable once Equality : loop bound is unreachable either way
@@ -104,6 +109,8 @@ jobs:
           path: src/MyApp.${{ matrix.project }}.Tests/StrykerOutput
 ```
 
-!!! tip "Workflow"
-    Read the HTML report, pick surviving mutants in boundary logic first, add a
-    test that pins the exact value, re-run. Treat the score as a signal, not a goal.
+::: tip Workflow
+Read the HTML report, pick surviving mutants in boundary logic first, add a
+test that pins the exact value, re-run. Treat the score as a signal, not a goal.
+::: 
+

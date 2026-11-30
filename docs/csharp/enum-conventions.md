@@ -1,7 +1,12 @@
+---
+title: "Enum Conventions"
+---
 # Enum Conventions
 
-!!! warning "High-priority rules"
-    These rules are violated often and are costly to fix once values are stored or on the wire. Follow them exactly.
+::: warning High-priority rules
+These rules are violated often and are costly to fix once values are stored or on the wire. Follow them exactly.
+::: 
+
 
 ## Every enum starts with `Unknown = 0`
 
@@ -34,8 +39,10 @@ public enum PersistedDownloadState
 }
 ```
 
-!!! warning
-    Never change, reuse, or reorder stored values. New members get a new, unused value.
+::: warning
+Never change, reuse, or reorder stored values. New members get a new, unused value.
+::: 
+
 
 ## Enum-to-enum mapping: exhaustive `switch`
 
@@ -59,8 +66,10 @@ public static class DownloadStateMappingExtensions
 
 Nullable enums use null propagation at the call site: `x?.ToPersistence()`.
 
-!!! tip
-    Treat CS8509 (non-exhaustive switch) as an error, together with `TreatWarningsAsErrors`. Adding a member then breaks the build at every mapping that needs updating.
+::: tip
+Treat CS8509 (non-exhaustive switch) as an error, together with `TreatWarningsAsErrors`. Adding a member then breaks the build at every mapping that needs updating.
+::: 
+
 
 ## Anti-patterns
 
@@ -78,8 +87,10 @@ public enum Mode { Fast = 0, Slow = 1 }
 state switch { DownloadState.Queued => PersistedDownloadState.Queued, _ => default };
 ```
 
-!!! warning "Never convert between enum types with numeric casts"
-    `(Target)(int)source` is forbidden everywhere. Always use a `switch` expression.
+::: warning Never convert between enum types with numeric casts
+`(Target)(int)source` is forbidden everywhere. Always use a `switch` expression.
+::: 
+
 
 ## Serialization
 

@@ -1,7 +1,12 @@
+---
+title: "Akka.Streams Discipline"
+---
 # Akka.Streams Discipline
 
-!!! warning "Most frequently violated page"
-    These rules are the ones broken and corrected most often. Read them before writing any stream.
+::: warning Most frequently violated page
+These rules are the ones broken and corrected most often. Read them before writing any stream.
+::: 
+
 
 ## Rules
 
@@ -69,48 +74,62 @@ public sealed class HarvestActor : ReceiveActor
 
 ## Hall of shame
 
-!!! warning "Context access inside a stage"
-    ```csharp
-    .Select(x => { _counter++; Sender.Tell(x); return x; })   // actor fields + Sender
-    ```
+::: warning Context access inside a stage
+```csharp
+.Select(x => { _counter++; Sender.Tell(x); return x; })   // actor fields + Sender
+```
+::: 
 
-!!! warning "Stream in a stream"
-    ```csharp
-    .SelectAsync(1, async x =>
-        await Source.From(x.Children).RunWith(Sink.Seq<Child>(), mat))   // nested RunWith
-    ```
 
-!!! warning "Manual SelectAsync + Ask"
-    ```csharp
-    .SelectAsync(1, async x => await store.Ask<StoreResponse>(x))
-    ```
-    Use `.Ask<StoreResponse>(store, timeout)`.
+::: warning Stream in a stream
+```csharp
+.SelectAsync(1, async x =>
+    await Source.From(x.Children).RunWith(Sink.Seq<Child>(), mat))   // nested RunWith
+```
+::: 
 
-!!! warning "PipeTo and ContinueWith in a stage"
-    ```csharp
-    .SelectAsync(1, x => Save(x).ContinueWith(t => t.Result))
-    .Select(x => { Save(x).PipeTo(Self); return x; })
-    ```
 
-!!! warning "Static helper or custom stage"
-    ```csharp
-    .Select(x => FeedHelpers.ParseAndMerge(x))     // static helper
-    .Via(new MyCustomGraphStage())                 // hand-rolled stage
-    ```
-    Inject an `IItemParser` service and call it in the lambda.
+::: warning Manual SelectAsync + Ask
+```csharp
+.SelectAsync(1, async x => await store.Ask<StoreResponse>(x))
+```
+Use `.Ask<StoreResponse>(store, timeout)`.
+::: 
 
-!!! warning "Mutating outside state"
-    ```csharp
-    var seen = new HashSet<string>();
-    .Select(x => { seen.Add(x.Id); return x; })    // shared mutable state across threads
-    ```
-    Use `StatefulSelectMany`, `Sliding`, `GroupBy`, or a `WireTap` to a sink that owns the state.
 
-!!! warning "Restart-on-failure as a fix"
-    ```csharp
-    RestartSource.OnFailuresWithBackoff(() => flakySource, settings)   // hides the real bug
-    ```
-    A source that dies repeatedly has a root cause. Fix it.
+::: warning PipeTo and ContinueWith in a stage
+```csharp
+.SelectAsync(1, x => Save(x).ContinueWith(t => t.Result))
+.Select(x => { Save(x).PipeTo(Self); return x; })
+```
+::: 
+
+
+::: warning Static helper or custom stage
+```csharp
+.Select(x => FeedHelpers.ParseAndMerge(x))     // static helper
+.Via(new MyCustomGraphStage())                 // hand-rolled stage
+```
+Inject an `IItemParser` service and call it in the lambda.
+::: 
+
+
+::: warning Mutating outside state
+```csharp
+var seen = new HashSet<string>();
+.Select(x => { seen.Add(x.Id); return x; })    // shared mutable state across threads
+```
+Use `StatefulSelectMany`, `Sliding`, `GroupBy`, or a `WireTap` to a sink that owns the state.
+::: 
+
+
+::: warning Restart-on-failure as a fix
+```csharp
+RestartSource.OnFailuresWithBackoff(() => flakySource, settings)   // hides the real bug
+```
+A source that dies repeatedly has a root cause. Fix it.
+::: 
+
 
 ## Review checklist
 

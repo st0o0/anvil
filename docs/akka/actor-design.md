@@ -1,6 +1,9 @@
+---
+title: "Actor Design Conventions"
+---
 # Actor Design Conventions
 
-Actors are **thin plumbing**: message routing, persistence hooks and lifecycle. Domain logic and mutable domain state live elsewhere (see [State Management](state-management.md)).
+Actors are **thin plumbing**: message routing, persistence hooks and lifecycle. Domain logic and mutable domain state live elsewhere (see [State Management](state-management)).
 
 ## Naming
 
@@ -37,10 +40,12 @@ public sealed class CounterWorker : ReceiveActor
 }
 ```
 
-!!! tip "Prefer one Receive block over many tiny handlers"
-    Keep actors simple. One constructor with a flat list of `Receive<T>` registrations
-    is easier to read than eight `HandleXyz` methods that each need a jump to understand.
-    Extract a method only when it is genuinely reused or hides real complexity.
+::: tip Prefer one Receive block over many tiny handlers
+Keep actors simple. One constructor with a flat list of `Receive<T>` registrations
+is easier to read than eight `HandleXyz` methods that each need a jump to understand.
+Extract a method only when it is genuinely reused or hides real complexity.
+::: 
+
 
 ## Dependency injection and actor resolution
 
@@ -55,9 +60,11 @@ var manager = Context.GetActor<DownloadManager>();
 manager.Tell(new EnqueueDownload(id));
 ```
 
-!!! warning "Never pass `IActorRef` as a constructor parameter"
-    Actor refs injected through constructors are fixed at construction, break on restart
-    and hide the topology. Resolve through the registry or `Context` instead.
+::: warning Never pass `IActorRef` as a constructor parameter
+Actor refs injected through constructors are fixed at construction, break on restart
+and hide the topology. Resolve through the registry or `Context` instead.
+::: 
+
 
 ## Async work: PipeTo, not ContinueWith
 
@@ -82,9 +89,11 @@ Never use Akka's `Status.Failure`. Define a failure record per operation.
 public sealed record FetchFailed(Exception Cause);
 ```
 
-!!! warning "No `Status.Failure`"
-    It is untyped, cannot be matched to the operation that failed and invites catch-all handlers.
-    Every `PipeTo` must supply a `failure:` projection to an `XxxFailed` record.
+::: warning No `Status.Failure`
+It is untyped, cannot be matched to the operation that failed and invites catch-all handlers.
+Every `PipeTo` must supply a `failure:` projection to an `XxxFailed` record.
+::: 
+
 
 ## No EventStream
 

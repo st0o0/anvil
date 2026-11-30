@@ -1,3 +1,6 @@
+---
+title: "Persistence Conventions"
+---
 # Persistence Conventions
 
 Three tools, each with exactly one job.
@@ -51,11 +54,13 @@ private void HandleCreate(CreateCmd cmd)
 }
 ```
 
-!!! warning "CRITICAL: never DeferAsync around a handler that persists"
-    If the handler calls `DispatchNext` or any method that calls `Persist`/`PersistAll`,
-    do **not** wrap it in `DeferAsync`. `PersistAll` inside `DeferAsync` breaks the event
-    batch pipeline: the inner events never reach the journal. Keep everything inline in
-    the outer Persist callback.
+::: warning CRITICAL: never DeferAsync around a handler that persists
+If the handler calls `DispatchNext` or any method that calls `Persist`/`PersistAll`,
+do **not** wrap it in `DeferAsync`. `PersistAll` inside `DeferAsync` breaks the event
+batch pipeline: the inner events never reach the journal. Keep everything inline in
+the outer Persist callback.
+::: 
+
 
 Inline in the Persist callback is fine for a single `Sender.Tell`, logging, and metrics counters.
 
@@ -65,8 +70,10 @@ Inline in the Persist callback is fine for a single `Sender.Tell`, logging, and 
 - Interval-based: `LastSequenceNr % SnapshotInterval == 0`.
 - Always snapshot the persistence DTO: `SaveSnapshot(_state.GetPersistenceState())`, never `SaveSnapshot(_state)`.
 
-!!! warning "Never snapshot unconditionally"
-    `SaveSnapshot` in every Persist callback doubles I/O per command.
+::: warning Never snapshot unconditionally
+`SaveSnapshot` in every Persist callback doubles I/O per command.
+::: 
+
 
 ## PersistenceId
 

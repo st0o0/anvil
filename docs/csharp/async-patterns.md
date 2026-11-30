@@ -1,3 +1,6 @@
+---
+title: "Async Patterns"
+---
 # Async Patterns
 
 Rules for asynchronous code, cancellation, time, and concurrency.
@@ -20,8 +23,10 @@ public async Task OnMessageAsync(Message m, CancellationToken ct)
 var result = await client.GetAsync(url, ct);
 ```
 
-!!! warning
-    `async void` is acceptable only for UI event handlers, which this codebase does not have.
+::: warning
+`async void` is acceptable only for UI event handlers, which this codebase does not have.
+::: 
+
 
 ## CancellationToken everywhere
 
@@ -82,8 +87,10 @@ _client.FetchAsync(url, ct).PipeTo(
     failure: ex => new FetchFailed(ex));
 ```
 
-!!! tip
-    Define your own `XxxFailed(Exception Cause)` message rather than relying on framework failure wrappers.
+::: tip
+Define your own `XxxFailed(Exception Cause)` message rather than relying on framework failure wrappers.
+::: 
+
 
 ## ConfigureAwait
 
@@ -111,5 +118,7 @@ await foreach (var job in channel.Reader.ReadAllAsync(ct))
 }
 ```
 
-!!! warning
-    Avoid fire-and-forget `Task.Run` and unobserved tasks. Every task must be awaited, piped, or owned by a component that observes its failure.
+::: warning
+Avoid fire-and-forget `Task.Run` and unobserved tasks. Every task must be awaited, piped, or owned by a component that observes its failure.
+::: 
+

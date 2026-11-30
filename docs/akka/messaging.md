@@ -1,3 +1,6 @@
+---
+title: "Message Conventions"
+---
 # Message Conventions
 
 ## Naming
@@ -45,10 +48,12 @@ return response switch
 };
 ```
 
-!!! warning "No domain-wide response interfaces"
-    Each command and query owns its response hierarchy. Do not introduce `IDownloadResponse`
-    or a shared `Result<T>` base across a domain. Shared response types couple unrelated
-    operations and make exhaustive matching meaningless.
+::: warning No domain-wide response interfaces
+Each command and query owns its response hierarchy. Do not introduce `IDownloadResponse`
+or a shared `Result<T>` base across a domain. Shared response types couple unrelated
+operations and make exhaustive matching meaningless.
+::: 
+
 
 ## Events and config
 
@@ -93,16 +98,20 @@ public sealed record InitDownload(Guid DownloadId, Uri Source) : IWithDownloadId
 
 Each interface is a **routing address**, not a data type. Two regions with different purposes get separate interfaces even if the ID value is identical.
 
-!!! example
-    `IWithRuleSetId` routes to `RuleSetWorker`. `IWithHistoryId` routes to `HistoryWorker`.
-    Both carry a ruleset ID string but are separate routing contracts.
+::: tip
+`IWithRuleSetId` routes to `RuleSetWorker`. `IWithHistoryId` routes to `HistoryWorker`.
+Both carry a ruleset ID string but are separate routing contracts.
+::: 
 
-!!! tip "Exception: domain-internal correlation"
-    Inside one domain, a single `IWith*Id` may span several regions when the ID correlates
-    one multi-actor flow (e.g. `IWithSearchId` across search and evaluation workers).
-    Sharing across domains is never allowed.
+
+::: tip Exception: domain-internal correlation
+Inside one domain, a single `IWith*Id` may span several regions when the ID correlates
+one multi-actor flow (e.g. `IWithSearchId` across search and evaluation workers).
+Sharing across domains is never allowed.
+::: 
+
 
 ## File organization
 
 - One file per command or query, including its responses.
-- Events and persisted state live in the persistence project (see [Persistence](persistence.md)).
+- Events and persisted state live in the persistence project (see [Persistence](persistence)).
