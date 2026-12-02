@@ -48,33 +48,24 @@ services.AddOptions<PipelineOptions>()
 
 ## Validation: IValidateOptions
 
-Use a dedicated `IValidateOptions<T>` class. Do not use inline lambdas in `.Validate(...)` for anything beyond a trivial one-liner.
+Validation is always a dedicated `IValidateOptions<T>` class. Do not use inline `.Validate(...)` lambdas, not even for a one-liner.
 
 ```csharp
 public sealed class DownloadOptionsValidator : IValidateOptions<DownloadOptions>
 {
     public ValidateOptionsResult Validate(string? name, DownloadOptions options)
     {
-        var failures = new List<string>();
+        var failures = new ValidationFailures();
 
-        if (options.MaxParallel < 1)
-        {
-            failures.Add($"{nameof(options.MaxParallel)} must be at least 1.");
-        }
+        failures.Require(options.MaxParallel >= 1, $"{nameof(options.MaxParallel)} must be at least 1.");
+        failures.Require(!string.IsNullOrWhiteSpace(options.TargetDirectory), $"{nameof(options.TargetDirectory)} is required.");
 
-        if (string.IsNullOrWhiteSpace(options.TargetDirectory))
-        {
-            failures.Add($"{nameof(options.TargetDirectory)} is required.");
-        }
-
-        return failures.Count == 0
-            ? ValidateOptionsResult.Success
-            : ValidateOptionsResult.Fail(failures);
+        return failures.ToResult();
     }
 }
 ```
 
-A class is testable in isolation, can take injected dependencies, and reports all failures at once.
+`ValidationFailures` comes from Terp (`Terp.Options`). A class is testable in isolation, can take injected dependencies, and reports all failures at once.
 
 ## Defaults
 

@@ -28,9 +28,9 @@ var result = await client.GetAsync(url, ct);
 ::: 
 
 
-## CancellationToken everywhere
+## Pass the CancellationToken through
 
-Accept a `CancellationToken` in every async method and pass it down the entire call chain.
+Where the signature allows one, accept a `CancellationToken` and pass it down the whole call chain.
 
 ```csharp
 public async Task<Invoice> LoadAsync(Guid id, CancellationToken ct)

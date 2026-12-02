@@ -11,37 +11,42 @@ The template repositories ([dotnet.application](https://github.com/st0o0/dotnet.
 
 | Workflow | Purpose |
 |----------|---------|
-| `dotnet-ci.yml` | Build, test, security (Trivy and CodeQL) |
-| `dotnet-release-docker.yml` | Per-RID publish, multi-arch Docker, cosign signing |
-| `dotnet-release-nuget.yml` | Build, test, pack, NuGet push, GitHub Release asset |
-| `dotnet-dev-build.yml` | Label-gated PR dev image (per-RID, multi-arch) |
+| `dotnet-ci.yml` | Restore, build, test with coverage, format check, optional Hadolint and Slopwatch |
+| `release-please.yml` | Release PRs and releases from Conventional Commits |
+| `docker-release.yml` | Multi-arch Docker build and push, cosign signing |
+| `dotnet-build-nuget.yml` | Build, test, pack, upload the `nuget-packages` artifact (the push is a job in the calling repo) |
+| `docker-dev.yml` | PR dev image (single platform by default), cosign signing, pull command commented on the PR |
 | `commitlint.yml` | Commit message validation via Conventional Commits |
-| `security.yml` | Trivy Docker image scan with SARIF upload |
+| `security.yml` | Trivy scan (Docker image or filesystem) with SARIF upload |
 | `labeler.yml` | Path-based PR labeling |
 | `labels.yml` | Label definition sync |
 
 ## CI workflow
 
-Runs build, format check, and tests on every push and pull request.
+Runs build, format check, and tests on every pull request.
 
 ```yaml
 name: ci
 on:
-  push:
-    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
-  ci:
+  dotnet:
     uses: st0o0/github-workflows/.github/workflows/dotnet-ci.yml@v1
     with:
-      solution-file: src/ProjectName.slnx
+      solution-file: ProjectName.slnx
+      slopwatch: true
+
+  commits:
+    uses: st0o0/github-workflows/.github/workflows/commitlint.yml@v1
 ```
 
-The `dotnet-ci` workflow reads the SDK version from `global.json` so CI and local development use the same SDK. See [Build Pipeline](build) for the commands themselves.
+With `slopwatch: true` the lint job runs `dotnet slopwatch analyze -d . --fail-on warning`. Warnings fail the job, not only errors: Slopwatch 0.5.0 defaults to `--fail-on error` and has no config file for severities, so the flag is the only way to make it strict. See [Slopwatch](../ai/slopwatch).
+
+`solution-file` is the file name only. The directory comes from `solution-path`, which defaults to `src`. The `dotnet-ci` workflow reads the SDK version from `global.json` so CI and local development use the same SDK. See [Build Pipeline](build) for the commands themselves.
 
 ## Release architecture
 
@@ -65,27 +70,24 @@ jobs:
   docker:
     needs: release-please
     if: needs.release-please.outputs.release_created == 'true'
-    uses: st0o0/github-workflows/.github/workflows/dotnet-release-docker.yml@v1
+    uses: st0o0/github-workflows/.github/workflows/docker-release.yml@v1
     with:
       version: ${{ needs.release-please.outputs.version }}
-      image-name: projectname
+      image-name: ghcr.io/st0o0/projectname
       image-description: "Project description"
+      platforms: linux/amd64,linux/arm64
 ```
 
-For NuGet libraries, replace the docker job with `dotnet-release-nuget.yml`:
+For NuGet libraries, replace the docker job with `dotnet-build-nuget.yml`, which builds, tests and packs and uploads the packages as the `nuget-packages` artifact. A separate `publish` job in the calling workflow downloads that artifact and pushes it (the template uses NuGet trusted publishing via `NuGet/login`):
 
 ```yaml
-  nuget:
+  build:
     needs: release-please
     if: needs.release-please.outputs.release_created == 'true'
-    uses: st0o0/github-workflows/.github/workflows/dotnet-release-nuget.yml@v1
+    uses: st0o0/github-workflows/.github/workflows/dotnet-build-nuget.yml@v1
     with:
+      solution-file: ProjectName.slnx
       version: ${{ needs.release-please.outputs.version }}
-      solution-file: src/ProjectName.slnx
-      publish-project: src/ProjectName/ProjectName.csproj
-      package-name: ProjectName
-    secrets:
-      NUGET_USER: ${{ secrets.NUGET_USER }}
 ```
 
 ::: tip
@@ -118,9 +120,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          global-json-file: global.json
+          global-json-file: src/global.json
       - run: dotnet tool restore
-      - run: dotnet stryker --config-file src/ProjectName.${{ matrix.target }}.Tests/stryker-config.json
+      - working-directory: src/ProjectName.${{ matrix.target }}.Tests
+        run: dotnet stryker -f stryker-config.json
       - uses: actions/upload-artifact@v4
         with:
           name: mutation-${{ matrix.target }}
@@ -140,13 +143,13 @@ The `security.yml` workflow scans Docker images with Trivy and uploads results t
 
 ## Docker image build (PR dev builds)
 
-Label-gated dev image builds on PRs, useful for testing changes in a staging environment.
+Dev image builds on PRs, useful for testing changes in a staging environment. The template's `dev-build.yml` runs this only for PRs from the same repository that carry the `dev-build` label.
 
 ```yaml
   dev-build:
-    uses: st0o0/github-workflows/.github/workflows/dotnet-dev-build.yml@v1
+    uses: st0o0/github-workflows/.github/workflows/docker-dev.yml@v1
     with:
-      image-name: projectname
+      image-name: ghcr.io/st0o0/projectname
 ```
 
 ## Do not push results to the repo
@@ -163,7 +166,7 @@ The calling job must declare its own `permissions:` block. Without it, the reusa
 
 ## Checklist
 
-- [x] CI on every push and PR via `dotnet-ci.yml`
+- [x] CI on every pull request via `dotnet-ci.yml`
 - [x] Releases via release-please + chained build/publish
 - [x] Commit messages enforced via `commitlint.yml`
 - [x] Mutation testing weekly, matrix per target

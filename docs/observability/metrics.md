@@ -86,11 +86,14 @@ Record metrics where the operation completes, success or failure, not at each ca
 
 ```csharp
 // Good: one place, covers every path
-private void Complete(Stopwatch sw, bool ok)
+private async Task<bool> RunAsync(Job job, CancellationToken ct)
 {
-    Telemetry.Duration.Record(sw.Elapsed.TotalSeconds);
+    var ok = await Telemetry.Duration.TimeAsync(token => ExecuteAsync(job, token), cancellationToken: ct);
     (ok ? Telemetry.Completed : Telemetry.Failed).Add(1);
+    return ok;
 }
 ```
+
+`Stopwatch` plus `histogram.Record(...)` is equally fine; Terp's timers add an `outcome=success|failure` tag.
 
 This prevents double counting and missed failure paths when an operation has several entry points.

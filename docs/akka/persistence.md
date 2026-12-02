@@ -8,19 +8,19 @@ Three tools, each with exactly one job.
 | Tool | Job |
 |------|-----|
 | `Persist(evt, callback)` | Write the event to the journal. Stashes incoming commands until the callback runs. State update goes in the callback. |
-| `DeferAsync(evt, callback)` | Run the callback **after all preceding Persist handlers complete**. Persists nothing; `evt` is not journaled or replayed. |
+| `DeferAsync(evt, callback)` | Run the callback **after all preceding `Persist`/`PersistAsync` handlers of the actor have run**. Persists nothing; `evt` is not journaled or replayed, and the callback is not invoked if the actor restarts or stops before the journal has confirmed the preceding writes. |
 | `SaveSnapshot(state)` | Compact recovery for unbounded-growth actors. Interval-based. |
 
 ## Persist
 
 ```csharp
-private void HandlePause(PauseCmd cmd)
+private void HandlePause(PauseDownload cmd)
 {
     var evt = new PersistedPaused(cmd.Id, At: _time.GetUtcNow());
     Persist(evt, e =>
     {
         _state.Apply(e);
-        Sender.Tell(new PauseCompleted());   // inline: single reply
+        Sender.Tell(new PauseDownloadCompleted());   // inline: single reply
     });
 }
 ```
@@ -29,16 +29,18 @@ private void HandlePause(PauseCmd cmd)
 
 ## DeferAsync
 
-Use when side effects are non-trivial **and** the handler does not call `Persist`/`PersistAll` itself:
+Use when a side effect has no event of its own and must run after the `Persist`/`PersistAsync` handlers that were issued before it, and is non-trivial:
 
 - starting external processes or HTTP calls
 - fan-out to two or more actors
 - sending a response after nested Persists
 
+Call `DeferAsync` after the `Persist` calls in the command handler, as below. `Sender` is the original sender of the command inside the callback.
+
 ```csharp
 private const int SnapshotInterval = 10;
 
-private void HandleCreate(CreateCmd cmd)
+private void HandleCreate(CreateDownload cmd)
 {
     Persist(new PersistedCreated(cmd.Id), e =>
     {
@@ -49,16 +51,23 @@ private void HandleCreate(CreateCmd cmd)
     DeferAsync("notify", _ =>
     {
         _manager.Tell(_state.GetRegistryUpdate());
-        Sender.Tell(new CreateCompleted(_state.Id));
+        Sender.Tell(new CreateDownloadCompleted(_state.Id));
     });
 }
 ```
 
-::: warning CRITICAL: never DeferAsync around a handler that persists
-If the handler calls `DispatchNext` or any method that calls `Persist`/`PersistAll`,
-do **not** wrap it in `DeferAsync`. `PersistAll` inside `DeferAsync` breaks the event
-batch pipeline: the inner events never reach the journal. Keep everything inline in
-the outer Persist callback.
+::: warning CRITICAL: never call Persist inside a DeferAsync callback
+Do **not** put a call to `DispatchNext` or any other method that calls `Persist`/`PersistAll`
+inside a `DeferAsync` callback, i.e. never wrap a handler that persists in `DeferAsync`.
+Verified against Akka.NET 1.5.75: the inner events are written to the journal, but
+
+- commands are not stashed for that `Persist`, so other commands run between the call and its handler, and
+- after the inner handler has run, the actor processes one more command and then stashes every later one forever.
+
+Keep persisting calls inline in the outer `Persist` callback (nested `Persist` works and keeps stashing).
+Because a deferred callback is not journaled, do not rely on it for anything that must
+survive a crash or restart: it is neither replayed on recovery nor run if the actor
+dies before the journal confirms the preceding writes.
 ::: 
 
 
@@ -84,7 +93,7 @@ Singletons use a literal. Entities use a prefix plus the entity ID via the C# 14
 public override string PersistenceId => "feed-crawl";
 
 // Entity
-public override string PersistenceId => $"download-{field}";
+public override string PersistenceId { get => $"download-{field}"; }
 // constructor:
 public DownloadWorker(string entityId) { PersistenceId = entityId; }
 ```

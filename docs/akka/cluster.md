@@ -1,7 +1,7 @@
 ---
 title: "Cluster & Sharding"
 ---
-# Cluster  Sharding
+# Cluster & Sharding
 
 Three hosting shapes, each with a fixed naming convention.
 
@@ -37,20 +37,24 @@ builder.WithShardRegion<DownloadWorker>(
     });
 ```
 
+Entities are not wrapped in a backoff supervisor; see [Supervision](supervision#backoff-for-persistent-actors).
+
 ## Local Entity Regions
 
 Same entity pattern as sharding (ID-based routing, passivation, message extractor) but local to the node. Use for request-scoped or short-lived entities that do not need cluster distribution. Entities self-passivate after finishing their work.
 
 ```csharp
-builder.WithEntityRegion<SearchWorker, SearchKey>(...);   // EntityIdExtractor works with IWithEntityId
+builder.WithEntityRegion<SearchRegion>(resolver => resolver.Props<SearchWorker>());   // EntityIdExtractor works with IWithEntityId
 ```
+
+As with shard regions, entities are not wrapped in a backoff supervisor; see [Supervision](supervision#backoff-for-persistent-actors).
 
 Because the protocol matches cluster sharding, an entity can migrate between the two without code changes.
 
 ## Passivation
 
 ::: warning Choose the mechanism by region type
-- **Cluster sharding:** configure `ShardOptions { PassivateIdleEntityAfter = ... }` in the setup container.
+- **Cluster sharding:** configure `ShardOptions { PassivateIdleEntityAfter = ... }` in the setup.
   Never use `Context.SetReceiveTimeout` plus a manual `Passivate` inside a sharded entity.
 - **Local entity regions:** the entity signals completion with a `Passivate` message to its parent.
   `EntityRegionOptions.PassivationTimeout` is only a safety net for stuck entities.

@@ -72,10 +72,10 @@ docker run --rm -v "$PWD:/src" -w /src/src/MyApp.Scoring.Tests \
   sh -c "dotnet tool restore && dotnet stryker -f stryker-config.json"
 ```
 
-In CI, run the tool directly with `--local` where the job already has the SDK:
+In CI, run the tool directly where the job already has the SDK. Run it from the test project directory:
 
 ```bash
-dotnet stryker -f stryker-config.json --local
+dotnet stryker -f stryker-config.json
 ```
 
 ## CI
@@ -98,10 +98,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
-        with: { dotnet-version: 10.0.x }
+        with: { global-json-file: src/global.json }
       - run: dotnet tool restore
       - working-directory: src/MyApp.${{ matrix.project }}.Tests
-        run: dotnet stryker -f stryker-config.json --local
+        run: dotnet stryker -f stryker-config.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

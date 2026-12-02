@@ -59,7 +59,7 @@ Do not start the application with `dotnet run`. Always use Docker Compose.
 
 Running outside the container diverges from the real environment: different paths, missing dependencies, different networking, and configuration that only exists in compose. Bugs found this way are often not reproducible.
 
-This rule is about the *application*. Test projects are executables and are run with `dotnet run` as described in [Build Pipeline](../ci/build).
+This rule is about the *application*. Test projects are executables and can be run with `dotnet run`; the solution-wide command is `dotnet test --solution`, as described in [Build Pipeline](../ci/build).
 
 ## Configuration
 

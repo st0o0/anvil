@@ -31,15 +31,19 @@ repo/
   .github/
     workflows/
   .slopwatch/
-    slopwatch.json
     baseline.json
   src/
     global.json
     ProjectName.slnx
+    ProjectName/
+      PublicAPI.Shipped.txt         # library template only
+      PublicAPI.Unshipped.txt       # library template only
     Directory.Build.props
     Directory.Packages.props
-  .editorconfig
+    .editorconfig                   # Microsoft default + lf, final newline
+  .editorconfig                     # small root file: charset, line endings, indentation
   .mcp.json
+  .snotra.json
   CLAUDE.md
   commitlint.config.mjs
   Dockerfile                        # application template only
@@ -117,23 +121,45 @@ Pin the SDK so every machine and CI runner builds with the same version. Place i
   "sdk": {
     "version": "10.0.100",
     "rollForward": "latestFeature"
+  },
+  "test": {
+    "runner": "Microsoft.Testing.Platform"
   }
 }
 ```
 
+The `test` section switches `dotnet test` to the Microsoft.Testing.Platform mode of the .NET 10 SDK, so `dotnet test --solution` runs the xUnit v3 test projects (see [Build Pipeline](../ci/build)).
+
 ## .editorconfig
 
-The `.editorconfig` defines code style and naming rules, enforced by `dotnet format` in CI. The templates ship with a complete `.editorconfig` that covers:
+The templates ship two `.editorconfig` files. The root `.editorconfig` is small: it sets charset, line endings and indentation for non-C# files (JSON, YAML, `.slnx`, Markdown). `src/.editorconfig` defines code style and naming rules, enforced by `dotnet format` in CI. It is Microsoft's default file, exactly as `dotnet new editorconfig` generates it, with three additions:
 
-- File-scoped namespaces, explicit accessibility modifiers
-- `_camelCase` for private fields, `PascalCase` for types and constants, `I` prefix for interfaces
-- Braces always, readonly fields, collection expressions, null propagation
-- Analyzer severities (IDE0005, CA2007, CA1852, etc.)
-- Relaxed rules for test projects (CA1707, CA2007, CS1591 off)
+```ini
+end_of_line = lf
+insert_final_newline = true
+dotnet_separate_import_directive_groups = false
+```
+
+Both keep the file consistent with `.gitattributes` (`eol=lf`), so `dotnet format` gives the same result on Windows and in CI. The third setting keeps `using` blocks contiguous instead of putting a blank line between every namespace group. There are no custom style or naming rules: do not add any, and do not raise or lower severities.
 
 ::: danger Never modify .editorconfig to silence warnings
 The file defines the project's rules. Fix the code to match it. Changing a rule to make a warning disappear defeats the purpose of having one.
 ::: 
+
+## Public API (libraries only)
+
+NuGet libraries pin their public API with `Microsoft.CodeAnalysis.PublicApiAnalyzers`. The `dotnet.library` template references it in the library project (`PrivateAssets="all"`, so it does not become a dependency of the package); the application template does not use it. The analyzer compares the public surface with two text files next to the `.csproj`, both starting with `#nullable enable`:
+
+| File | Content |
+|------|---------|
+| `PublicAPI.Shipped.txt` | The API of the last release (the baseline) |
+| `PublicAPI.Unshipped.txt` | Changes since that release |
+
+- **Adding a member:** the build fails with RS0016 until the member is listed in `PublicAPI.Unshipped.txt`. Use the IDE code fix or `dotnet format analyzers <project> --diagnostics RS0016`.
+- **Removing or changing a shipped member:** RS0017 fires. This is a breaking change: list the old line in `PublicAPI.Unshipped.txt` with the prefix `*REMOVED*`, add the new signature if there is one, and commit with `feat!` / `fix!` (see the release automation above).
+- **Release:** move the `PublicAPI.Unshipped.txt` entries to `PublicAPI.Shipped.txt` (dropping `*REMOVED*` lines together with the entries they remove) and leave only the header behind.
+
+The build stays at 0 warnings, so a forgotten entry fails CI. Do not suppress the rules and do not edit `.editorconfig` to silence them. This replaces API snapshot tests (Verify with PublicApiGenerator): the analyzer needs no test project and fails at compile time.
 
 ## Local tools
 
@@ -145,7 +171,7 @@ Declare tools in `.config/dotnet-tools.json` so everyone (and CI) uses the same 
   "isRoot": true,
   "tools": {
     "slopwatch.cmd": { "version": "0.5.0", "commands": ["slopwatch"] },
-    "akr": { "version": "0.1.0", "commands": ["akr"] }
+    "akr": { "version": "0.1.1", "commands": ["akr"] }
   }
 }
 ```
@@ -156,33 +182,40 @@ Restore with `dotnet tool restore`. `dotnet format` ships with the SDK, so it ne
 
 [AKR](https://github.com/st0o0/akr) is an MCP server that gives AI agents fast, token-efficient access to Akka.NET source code and documentation. It resolves the latest Akka.NET versions automatically, supports version pinning and cross-version comparison, and caches sources locally.
 
-The templates ship with AKR as a local tool and an `.mcp.json` that registers it as an MCP server:
+Both templates ship AKR: the `akr` local tool is declared in `.config/dotnet-tools.json` (see above) and registered in `.mcp.json` next to `snotra` (see [AKR](../ai/akr)). Repositories created before the templates shipped it may not have it yet; add it the same way (`dotnet tool install akr`). The templates' `.mcp.json`:
 
 ```json
 {
   "mcpServers": {
     "akr": {
       "command": "dotnet",
-      "args": ["tool", "run", "akr"]
+      "args": ["tool", "run", "akr"],
+      "alwaysLoad": true
+    },
+    "snotra": {
+      "command": "snotra",
+      "args": [],
+      "alwaysLoad": true
     }
   }
 }
 ```
 
+`.snotra.json` lists the documentation sources the `snotra` MCP server serves to agents (Anvil, plus Terp where it is used). A source can be any documentation site (kinds `llms`, `docfx`, `negotiated`, `html`); see the [snotra README](https://github.com/st0o0/snotra).
+
 Claude Code, VS Code and Cursor discover `.mcp.json` automatically — no additional setup needed.
 
 ## Slopwatch (LLM anti-cheat)
 
-The templates ship with [Slopwatch](https://github.com/st0o0/slopwatch) pre-configured in strict mode. It detects shortcuts that make builds pass without solving the underlying problem — disabled tests, warning suppression, empty catch blocks, arbitrary delays, and CPM bypasses.
+The templates ship with [Slopwatch](https://github.com/Aaronontheweb/dotnet-slopwatch) pre-configured; strict mode is enforced by running it with `--fail-on warning`. It detects shortcuts that make builds pass without solving the underlying problem — disabled tests, warning suppression, empty catch blocks, arbitrary delays, and CPM bypasses.
 
 ### What's included
 
 | File | Purpose |
 |------|---------|
-| `.config/dotnet-tools.json` | Slopwatch and AKR as local tools |
-| `.slopwatch/slopwatch.json` | Strict config — all rules at error severity |
-| `.slopwatch/baseline.json` | Empty baseline for a fresh project |
-| `.claude/settings.json` | Claude Code hook that validates every edit |
+| `.config/dotnet-tools.json` | Slopwatch as a local tool |
+| `.slopwatch/baseline.json` | Empty baseline for a fresh project (schema `version` 2, `entries` list) |
+| `.claude/settings.json` | Claude Code hook that validates every edit (hook mode fails on warnings too) |
 | `.github/workflows/ci.yml` | `slopwatch: true` enables it in the reusable workflow |
 
 ### Claude Code hook
@@ -191,7 +224,7 @@ The hook runs `slopwatch analyze --hook` after every file edit in a Claude Code 
 
 ### CI gate
 
-The reusable `dotnet-ci.yml` workflow from [github-workflows](https://github.com/st0o0/github-workflows) has Slopwatch built in. The templates enable it with `slopwatch: true`. It runs `slopwatch analyze --fail-on error` in the lint job on every pull request.
+The reusable `dotnet-ci.yml` workflow from [github-workflows](https://github.com/st0o0/github-workflows) has Slopwatch built in. The templates enable it with `slopwatch: true`. It runs `dotnet slopwatch analyze -d . --fail-on warning` in the lint job on every pull request.
 
 ::: danger Never update the baseline to pass CI
 If Slopwatch flags something, fix the code. Only update `.slopwatch/baseline.json` when a third-party library forces a pattern, and document why in a code comment.

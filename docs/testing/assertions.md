@@ -81,7 +81,7 @@ var ex = Assert.Throws<ArgumentOutOfRangeException>(() => sut.Map(Kind.Unknown))
 Assert.Equal("value", ex.ParamName);
 Assert.Contains("Unknown", ex.Message);
 
-var asyncEx = await Assert.ThrowsAsync<InvalidOperationException>(() => sut.RunAsync());
+var asyncEx = await Assert.ThrowsAsync<InvalidOperationException>(() => sut.RunAsync(TestContext.Current.CancellationToken));
 ```
 
 ## Mocks

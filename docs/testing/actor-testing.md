@@ -44,10 +44,10 @@ directly. No actor system, no timing, fast and deterministic.
 
 ```csharp
 [Fact]
-public void Apply_Paused_SetsPausedFlag()
+public void Apply_PersistedPaused_SetsPausedFlag()
 {
     var state = DownloadState.Empty;
-    state.Apply(new Paused(Id));
+    state.Apply(new PersistedPaused(Id));
     Assert.True(state.IsPaused);
 }
 ```

@@ -26,10 +26,10 @@ public sealed class CartState
 
     public static CartState Empty => new();
 
-    public void Apply(ItemAdded evt) =>
+    public void Apply(PersistedItemAdded evt) =>
         _items[evt.ProductId] = _items.GetValueOrDefault(evt.ProductId) + evt.Quantity;
 
-    public void Apply(CheckedOut _) => CheckedOut = true;
+    public void Apply(PersistedCheckedOut _) => CheckedOut = true;
 
     // wrapper record for multiple values
     public void Apply(QuantityChange change) => _items[change.ProductId] = change.Quantity;
@@ -86,7 +86,7 @@ public sealed class CartActor
 
 public sealed class CartState
 {
-    public void ApplyItemAdded(ItemAdded e) { }   // not named Apply
+    public void ApplyItemAdded(PersistedItemAdded e) { }   // not named Apply
     public void ApplyCheckedOut() { }
     public static readonly CartState Empty = new(); // shared mutable instance
 }
@@ -116,11 +116,11 @@ State classes are plain objects. Test them directly without an actor system:
 
 ```csharp
 [Fact]
-public void Apply_ItemAdded_AccumulatesQuantity()
+public void Apply_PersistedItemAdded_AccumulatesQuantity()
 {
     var state = CartState.Empty;
-    state.Apply(new ItemAdded(id, 2));
-    state.Apply(new ItemAdded(id, 3));
+    state.Apply(new PersistedItemAdded(id, 2));
+    state.Apply(new PersistedItemAdded(id, 3));
     Assert.Equal(5, Assert.Single(state.GetSnapshot().Items).Value);
 }
 ```

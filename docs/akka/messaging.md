@@ -9,7 +9,7 @@ title: "Message Conventions"
 |------|------|----------|
 | Command | `VerbNoun` (`SearchSeries`, `AddDownload`) | `abstract record VerbNounResponse` with `VerbNounCompleted` / `VerbNounFailed` |
 | Query | `QueryNoun` (`QueryRuleSetDetail`) | `abstract record NounResponse` with `NounResult` / `NounFailed` |
-| Event (persistence) | Past tense (`ScoringRecorded`) | none |
+| Event (persistence) | `Persisted` + past tense (`PersistedScoringRecorded`) | none |
 | Config | Noun (`MatchingConfig`) | none, fire-and-forget |
 
 ## Command with responses
@@ -58,8 +58,8 @@ operations and make exhaustive matching meaningless.
 ## Events and config
 
 ```csharp
-// Persistence project, past tense
-public sealed record ScoringRecorded(Guid ScoringId, int Score, DateTimeOffset At);
+// Persistence project: Persisted prefix, past tense
+public sealed record PersistedScoringRecorded(Guid ScoringId, int Score, DateTimeOffset At);
 
 // Config: noun, fire-and-forget (Tell, no response)
 public sealed record MatchingConfig(int MinimumScore, TimeSpan Timeout);

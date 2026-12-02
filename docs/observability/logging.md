@@ -54,15 +54,18 @@ Interpolation destroys structure (no queryable properties) and allocates even wh
 ::: 
 
 
-::: warning Never use `Context.GetLogger()` inside Akka.Streams lambdas
-Stream stages run on a different thread, and `Context` is not valid there. Capture the `ILoggingAdapter` into a local variable before building the stream, or log from the actor when the stream completes.
+::: warning Never log from inside Akka.Streams lambdas
+Stream stages run on a different thread, and `Context` is not valid there. Do not call `Context.GetLogger()` in a lambda and do not capture a logger in one. Log inside a stream with the built-in `.Log(...)` operator, or log from the actor when the stream completes. The one logger you pass to a stream is the actor's `ILoggingAdapter` as the argument of Terp's `.ResumeOnError(log)` when the stream is built (see [Streams](../akka/streams#10-continue-after-a-failing-element-only-with-resumeonerror-log)); stage lambdas still never capture it.
 ::: 
 
 
+`.Log(name)` logs each element, completion and failure. By default elements and completion are logged at debug level and failures at error level; adjust that with `WithAttributes(Attributes.CreateLogLevels(...))`.
+
 ```csharp
-var log = _log; // captured on the actor thread
 Source.From(items)
-    .Select(i => { log.Debug("Processing {Item}", i); return i; });
+    .Log("processing")
+    .WithAttributes(Attributes.CreateLogLevels(onElement: LogLevel.InfoLevel))
+    .Select(i => i.Normalize());
 ```
 
 ## Log levels

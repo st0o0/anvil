@@ -64,7 +64,7 @@ on pure logic to find boundary conditions that no test pins down.
   actually being run and make failures hard to trace.
 - Small shared helpers (builders, fixtures) are fine; shared *test cases* are not.
 
-## No `Thread.Sleep`
+## No `Thread.Sleep` / `Task.Delay`
 
 Never wait for async or eventually-consistent state with a fixed delay. It is
 slow when the system is fast and flaky when it is slow.
@@ -89,4 +89,4 @@ asked for one. If you cannot say what regression a test would catch, delete it.
 - [ ] Would a plausible bug in the production code make it fail?
 - [ ] Is the failure message self-explanatory?
 - [ ] Is there one test class per production class, with no inherited test cases?
-- [ ] Are there zero `Thread.Sleep` or arbitrary delays?
+- [ ] Are there zero `Thread.Sleep` / `Task.Delay` or other arbitrary delays?

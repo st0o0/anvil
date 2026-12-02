@@ -23,7 +23,7 @@ public sealed record InvoiceCreated(
     IReadOnlyList<InvoiceLine> Lines);
 ```
 
-Messages and DTOs carry immutable data. Use immutable or read-only collection types (`IReadOnlyList<T>`, `ImmutableArray<T>`) in their signatures.
+Messages and DTOs carry immutable data. Use immutable or read-only collection types (`IReadOnlyList<T>`, `ImmutableArray<T>`) in their signatures. Persistence DTOs are the exception and use `List<T>` or `T[]`, see [Persistence](../akka/persistence).
 
 ## Value objects
 
@@ -92,7 +92,7 @@ public sealed class OrderState
     private readonly Dictionary<Guid, OrderLine> _lines = [];
     private readonly HashSet<string> _tags = [];
 
-    public void Apply(LineAdded evt)
+    public void Apply(PersistedLineAdded evt)
     {
         _lines[evt.LineId] = new OrderLine(evt.Sku, evt.Quantity);
     }

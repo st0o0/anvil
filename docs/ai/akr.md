@@ -30,24 +30,25 @@ No GitHub token needed. No decompilation. Native AOT compiled for fast startup.
 
 ## Setup
 
-AKR is a dotnet local tool. The project templates include it in `.config/dotnet-tools.json`:
+AKR is a dotnet local tool. Both project templates ship it already (declared in `.config/dotnet-tools.json` and registered in `.mcp.json`). To add it to an existing repository that works with Akka.NET, run `dotnet tool install akr`; the manifest entry looks like this:
 
 ```json
 {
   "tools": {
-    "akr": { "version": "0.1.0", "commands": ["akr"] }
+    "akr": { "version": "0.1.1", "commands": ["akr"] }
   }
 }
 ```
 
-And `.mcp.json` registers it as an MCP server:
+And `.mcp.json` registers it as an MCP server (the templates also set `alwaysLoad`):
 
 ```json
 {
   "mcpServers": {
     "akr": {
       "command": "dotnet",
-      "args": ["tool", "run", "akr"]
+      "args": ["tool", "run", "akr"],
+      "alwaysLoad": true
     }
   }
 }

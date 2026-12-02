@@ -74,6 +74,7 @@ export default defineConfig({
             { text: 'Streams', link: '/akka/streams' },
             { text: 'Supervision', link: '/akka/supervision' },
             { text: 'Cluster', link: '/akka/cluster' },
+            { text: 'Terp', link: '/terp/usage' },
           ],
         },
         {

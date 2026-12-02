@@ -3,7 +3,7 @@ title: "C# Coding Standards"
 ---
 # C# Coding Standards
 
-Formatting and style rules enforced by tooling. If a rule is not machine-checked, it is still expected in review.
+Formatting and style rules. Formatting is machine-checked with `dotnet format`; the remaining rules are checked in review.
 
 ## Formatting
 
@@ -75,7 +75,7 @@ Use a comment only to explain *why* something non-obvious is done, never *what* 
 
 ## Tooling
 
-`dotnet format` is enforced and CI rejects violations. Run it after editing `.cs` files.
+`dotnet format` is enforced and CI rejects violations. Run it after editing `.cs` files. The default `.editorconfig` does not enforce the naming table above (for example `_camelCase` for private fields); those rules are conventions checked in review.
 
 ```powershell
 dotnet format MySolution.slnx --verify-no-changes

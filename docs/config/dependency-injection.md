@@ -12,10 +12,10 @@ Group related registrations into `Add*` extension methods on `IServiceCollection
 ```csharp
 public static class SearchServiceCollectionExtensions
 {
-    public static IServiceCollection AddSearch(this IServiceCollection services)
+    public static IServiceCollection AddSearch(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<SearchOptions>()
-            .BindConfiguration(SearchOptions.SectionName)
+            .Bind(configuration.GetSection(SearchOptions.SectionName))
             .ValidateOnStart();
         services.AddSingleton<IValidateOptions<SearchOptions>, SearchOptionsValidator>();
 
@@ -25,30 +25,30 @@ public static class SearchServiceCollectionExtensions
 }
 ```
 
-## Per-domain setup containers
+## Per-domain setups
 
-Each domain owns a setup container implementing a setup interface (for example `ISetup<IServiceCollection>`). The host applies them in a deliberate order.
+Each domain owns a setup, a class named `XxxSetup` that implements `ISetup<TTarget>` (for example `ISetup<IServiceCollection>`, see [Terp](../terp/usage)). The host applies them in a deliberate order.
 
 ```csharp
 builder.Setups()
-    .Add<LoggingSetupContainer>()
-    .Add<TelemetrySetupContainer>()
-    .Add<SearchSetupContainer>()
-    .Add<DownloadSetupContainer>();
+    .Add<LoggingSetup>()
+    .Add<TelemetrySetup>()
+    .Add<SearchSetup>()
+    .Add<DownloadSetup>();
 
 var app = builder.Build();
 
 app.Setups()
-    .Add<SearchEndpointsSetupContainer>()
-    .Add<ApplicationSetupContainer>();
+    .Add<SearchEndpointsSetup>()
+    .Add<ApplicationSetup>();
 ```
 
 ::: warning Order matters
-Logging and telemetry are applied first. The application-level container is applied last, after every domain has registered its services and endpoints.
+Logging and telemetry are applied first. The application-level setup is applied last, after every domain has registered its services and endpoints.
 ::: 
 
 
-Domain setup containers live in their own domain project. The host only references the container type, never the individual registrations.
+Domain setups live in their own domain project. The host only references the setup type, never the individual registrations.
 
 ## No service locator
 
@@ -70,7 +70,7 @@ Legitimate exceptions are infrastructure factories that must create scoped insta
 Register the `IValidateOptions<T>` implementation in the same `Add*` method that registers the options. A reader should find binding, validation, and start-up validation in one place.
 
 ```csharp
-services.AddOptions<DownloadOptions>().BindConfiguration("Download").ValidateOnStart();
+services.AddOptions<DownloadOptions>().Bind(configuration.GetSection("Download")).ValidateOnStart();
 services.AddSingleton<IValidateOptions<DownloadOptions>, DownloadOptionsValidator>();
 ```
 
