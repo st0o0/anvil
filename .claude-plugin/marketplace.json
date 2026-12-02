@@ -1,0 +1,12 @@
+{
+  "name": "anvil",
+  "description": "Anvil: binding .NET and Akka.NET conventions for Claude Code",
+  "owner": { "name": "st0o0", "url": "https://github.com/st0o0" },
+  "plugins": [
+    {
+      "name": "anvil",
+      "source": "./",
+      "description": "Binding Anvil conventions for Claude Code sessions and subagents"
+    }
+  ]
+}

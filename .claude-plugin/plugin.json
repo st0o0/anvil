@@ -1,0 +1,8 @@
+{
+  "name": "anvil",
+  "version": "0.1.0",
+  "description": "Makes the Anvil .NET and Akka.NET conventions binding in Claude Code: every session and subagent is told they apply, and the first C# edit per topic is held back until the matching Anvil page has been read.",
+  "author": { "name": "st0o0", "url": "https://github.com/st0o0" },
+  "homepage": "https://anvil.st0o0.net",
+  "repository": "https://github.com/st0o0/anvil"
+}
